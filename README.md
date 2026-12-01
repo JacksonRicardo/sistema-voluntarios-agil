@@ -79,18 +79,88 @@ A aplicação da filosofia *Lean Software Development* na construção deste sis
 
 ## 🚀 Como Executar o Projeto Localmente
 
-1. Clone este repositório:
-   ```bash
-   git clone https://github.com/JacksonRicardo/sistema-voluntarios-agil.git
-   cd sistema-voluntarios-agil
-   ```
+### Pré-requisitos
 
+* Python 3.12 ou superior, com `pip` e o módulo `venv` disponíveis.
+* Git instalado para clonar o repositório.
+* Conexão com a internet para instalar as dependências e carregar Bootstrap, ícones e fontes utilizados pelas telas.
 
+O ambiente local utiliza SQLite, já incluído no Python. As configurações de desenvolvimento estão em [core/settings.py](core/settings.py); não é necessário configurar um servidor de banco de dados ou criar um arquivo `.env`.
 
+### 1. Baixar o projeto
 
+```bash
+git clone https://github.com/JacksonRicardo/sistema-voluntarios-agil.git
+cd sistema-voluntarios-agil
+```
 
+Se você já baixou o projeto, abra o terminal na pasta que contém o arquivo `manage.py` e continue a partir do próximo passo.
 
+### 2. Criar e ativar o ambiente virtual
 
+**Windows (PowerShell):**
 
+```powershell
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+```
 
+Se o comando `python` não estiver disponível no Windows, utilize `py` para criar o ambiente: `py -m venv .venv`.
 
+**Linux/macOS:**
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+```
+
+Após a ativação, utilize `python` nos comandos seguintes.
+
+### 3. Instalar as dependências
+
+```bash
+python -m pip install -r requirements.txt
+```
+
+Esse comando instala Django, Django Jazzmin, Django Crispy Forms e Crispy Bootstrap 5.
+
+### 4. Preparar o banco de dados
+
+```bash
+python manage.py migrate --run-syncdb
+```
+
+O comando aplica as migrações dos componentes do Django e cria as tabelas do app `voluntarios`, que ainda não possui arquivos de migração no repositório. O banco local é o arquivo `db.sqlite3` na raiz do projeto; tabelas existentes e seus registros são preservados.
+
+### 5. Criar um administrador
+
+```bash
+python manage.py createsuperuser
+```
+
+Informe o nome de usuário, o e-mail e a senha solicitados no terminal. A senha não aparece enquanto é digitada. Utilize essas credenciais para acessar o painel administrativo. Se você já possui um administrador, pode reutilizar sua conta.
+
+### 6. Iniciar o sistema
+
+```bash
+python manage.py runserver
+```
+
+Mantenha o terminal aberto e acesse as páginas no navegador:
+
+| Página | Endereço local |
+| :--- | :--- |
+| Cadastro de voluntários | <http://127.0.0.1:8000/> |
+| Login | <http://127.0.0.1:8000/auth/login/> |
+| Painel administrativo | <http://127.0.0.1:8000/admin/> |
+
+Para conferir o fluxo, cadastre um voluntário pela página inicial. Após a confirmação, entre no painel com a conta criada e abra **Voluntarios** para consultar o registro.
+
+Para parar o servidor, pressione `Ctrl+C`. Nas próximas execuções, entre na pasta do projeto, ative o ambiente virtual e execute `python manage.py runserver`. Para sair do ambiente virtual, utilize `deactivate`.
+
+### Problemas comuns
+
+* **O PowerShell bloqueia `Activate.ps1`:** execute os comandos diretamente com o Python do ambiente virtual, sem ativá-lo. Por exemplo: `.\.venv\Scripts\python.exe -m pip install -r requirements.txt` e `.\.venv\Scripts\python.exe manage.py runserver`. Use esse mesmo executável nos comandos de banco de dados e de criação do administrador.
+* **`ModuleNotFoundError` para `django`, `jazzmin` ou `crispy_forms`:** confira se está usando o ambiente virtual e execute novamente `python -m pip install -r requirements.txt`.
+* **Erro `no such table`:** pare o servidor e execute `python manage.py migrate --run-syncdb` antes de iniciá-lo novamente.
+* **Porta 8000 em uso:** execute `python manage.py runserver 8001` e acesse <http://127.0.0.1:8001/>.
